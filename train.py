@@ -1,0 +1,18 @@
+"""Train a simple classifier on the Iris dataset and save it as model.joblib."""
+import joblib
+from sklearn.datasets import load_iris
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score
+from sklearn.model_selection import train_test_split
+
+iris = load_iris()
+X_train, X_test, y_train, y_test = train_test_split(
+    iris.data, iris.target, test_size=0.2, random_state=42, stratify=iris.target
+)
+
+model = LogisticRegression(max_iter=1000)
+model.fit(X_train, y_train)
+print("test accuracy:", round(accuracy_score(y_test, model.predict(X_test)), 3))
+
+joblib.dump({"model": model, "classes": list(iris.target_names)}, "model.joblib")
+print("saved model.joblib")
