@@ -5,6 +5,7 @@ from pydantic import BaseModel
 
 artifact = joblib.load("model.joblib")
 model, classes = artifact["model"], artifact["classes"]
+model_version = artifact.get("version", "unknown")  # e.g. "iris-classifier v3" from the MLflow registry
 
 app = FastAPI(title="Iris ML API")
 
@@ -18,7 +19,7 @@ class IrisFeatures(BaseModel):
 
 @app.get("/")
 def root():
-    return {"message": "ML API is running"}
+    return {"message": "ML API is running", "model_version": model_version}
 
 
 @app.post("/predict")
@@ -26,4 +27,4 @@ def predict(f: IrisFeatures):
     x = [[f.sepal_length, f.sepal_width, f.petal_length, f.petal_width]]
     idx = int(model.predict(x)[0])
     proba = model.predict_proba(x)[0]
-    return {"prediction": classes[idx], "probability": round(float(proba[idx]), 3)}
+    return {"prediction": classes[idx], "probability": round(float(proba[idx]), 3), "model_version": model_version}
