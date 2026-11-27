@@ -1,6 +1,7 @@
 """Streamlit front end: the user moves sliders, the page calls POST /predict on the FastAPI service."""
 import os
 
+import pandas as pd
 import requests
 import streamlit as st
 
@@ -31,6 +32,11 @@ if st.button("Predict", type="primary"):
         result = response.json()
         st.success(f"Predicted species: **{result['prediction']}**")
         st.metric("Model confidence", f"{result['probability']:.0%}")
+
+        st.subheader("All species, ranked")
+        ranked = pd.DataFrame(result["all_probabilities"]).set_index("species")
+        st.bar_chart(ranked["probability"], horizontal=True)
+        st.dataframe(ranked.style.format({"probability": "{:.1%}"}))
         st.caption(f"Served by model: {result.get('model_version', 'unknown')}")
     except requests.exceptions.ConnectionError:
         st.error(f"Cannot reach the API at {API_URL}. Is it running? (uvicorn main:app)")

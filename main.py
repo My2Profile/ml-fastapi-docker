@@ -27,4 +27,15 @@ def predict(f: IrisFeatures):
     x = [[f.sepal_length, f.sepal_width, f.petal_length, f.petal_width]]
     idx = int(model.predict(x)[0])
     proba = model.predict_proba(x)[0]
-    return {"prediction": classes[idx], "probability": round(float(proba[idx]), 3), "model_version": model_version}
+    # every class with its probability, highest first
+    ranked = sorted(
+        ({"species": c, "probability": round(float(p), 3)} for c, p in zip(classes, proba)),
+        key=lambda r: r["probability"],
+        reverse=True,
+    )
+    return {
+        "prediction": classes[idx],
+        "probability": round(float(proba[idx]), 3),
+        "all_probabilities": ranked,
+        "model_version": model_version,
+    }
