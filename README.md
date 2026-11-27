@@ -12,6 +12,27 @@ model.joblib ──► FastAPI (main.py) ◄── HTTP ── Streamlit (app.py
                      └── Docker (Dockerfile; docker-compose.yml runs API + front end)
 ```
 
+## Screenshots
+**Streamlit front end** (running in Docker Compose, calling the API at `http://api:8000`). The page shows all three species ranked by probability:
+
+![Streamlit prediction](docs/streamlit-prediction.png)
+
+**FastAPI Swagger UI** (`/docs`, served from the Docker container):
+
+![Swagger docs](docs/api-swagger-docs.png)
+
+**MLflow experiment `iris-classification`:** four training runs, one per value of `C`. The best run (`C=10`) is linked to the registered model:
+
+![MLflow runs](docs/mlflow-runs.png)
+
+![MLflow logged models](docs/mlflow-logged-models.png)
+
+**MLflow Model Registry:** `iris-classifier` version 1 with the alias `champion`, registered from run `logreg_C=10.0`:
+
+![Registered models](docs/mlflow-registered-models.png)
+
+![Registry version 1](docs/mlflow-registry-version1.png)
+
 ## Files
 | File | Role |
 |---|---|
