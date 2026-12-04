@@ -1,0 +1,33 @@
+artifact_path: file:D:/ML/ml-fastapi-docker/mlruns/1/models/m-2aab97b0fe2a4e8cbcf09dcf280e95ca/artifacts
+flavors:
+  python_function:
+    env:
+      conda: conda.yaml
+      virtualenv: python_env.yaml
+    loader_module: mlflow.sklearn
+    model_path: model.skops
+    predict_fn: predict
+    python_version: 3.12.13
+  sklearn:
+    code: null
+    pickled_model: model.skops
+    serialization_format: skops
+    sklearn_version: 1.9.1
+    skops_trusted_types: null
+is_signature_from_type_hint: false
+mlflow_version: 3.18.0
+model_id: m-2aab97b0fe2a4e8cbcf09dcf280e95ca
+model_size_bytes: 9396
+model_uuid: m-2aab97b0fe2a4e8cbcf09dcf280e95ca
+prompts: null
+run_id: 23d1425f1dd742fb9a269a21fe3a5c0f
+saved_input_example_info:
+  artifact_path: input_example.json
+  serving_input_path: serving_input_example.json
+  type: ndarray
+signature:
+  inputs: '[{"type": "tensor", "tensor-spec": {"dtype": "float64", "shape": [-1, 4]}}]'
+  outputs: '[{"type": "tensor", "tensor-spec": {"dtype": "int64", "shape": [-1]}}]'
+  params: null
+type_hint_from_example: false
+utc_time_created: '2026-11-27 15:03:31.013678'
