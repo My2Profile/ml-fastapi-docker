@@ -3,6 +3,7 @@
 A Logistic Regression classifier trained on the Iris dataset.
 - **Practical Task 6:** the model is served by a FastAPI app and packaged with Docker.
 - **SIS-3:** a Streamlit front end and MLflow experiment tracking and model registry are added.
+- **Practical Task 7:** a SQLite batch pipeline stores Iris inputs and predictions and runs every five minutes.
 
 ```
 train.py ──► MLflow: experiment "iris-classification" (params, metrics, model per run)
@@ -10,6 +11,36 @@ train.py ──► MLflow: experiment "iris-classification" (params, metrics, mo
    ▼
 model.joblib ──► FastAPI (main.py) ◄── HTTP ── Streamlit (app.py)
                      └── Docker (Dockerfile; docker-compose.yml runs API + front end)
+
+input_data (SQLite) ──► batch_predict.py ──► predictions (SQLite)
+                              ▲
+                        scheduler.py (every 5 minutes)
+```
+
+## Practical Task 7: batch prediction
+
+The batch pipeline reuses `model.joblib` and stores its data in `predictions.db`.
+The first run creates the `input_data` and `predictions` tables and inserts three
+example Iris rows. Each input ID gets one prediction, with an ISO UTC timestamp.
+The batch job only processes rows that do not already have a prediction.
+
+Run one batch immediately:
+
+```bash
+python batch_predict.py
+```
+
+Start the scheduler to run once immediately and then every five minutes. Keep
+this terminal open; press Ctrl+C to stop it:
+
+```bash
+python scheduler.py
+```
+
+To inspect the results with Python:
+
+```bash
+python -c "import sqlite3; c=sqlite3.connect('predictions.db'); print(c.execute('SELECT * FROM predictions').fetchall()); c.close()"
 ```
 
 ## Screenshots
@@ -40,6 +71,9 @@ model.joblib ──► FastAPI (main.py) ◄── HTTP ── Streamlit (app.py
 | `main.py` | FastAPI app: `GET /` (status and model version), `POST /predict` |
 | `app.py` | Streamlit page: sliders, calls `POST /predict`, shows the species and confidence |
 | `model.joblib` | The saved model used by the API |
+| `batch_predict.py` | Creates the SQLite tables, seeds example inputs, and stores predictions for new rows |
+| `scheduler.py` | Runs the batch prediction job immediately and then every five minutes |
+| `predictions.db` | SQLite input and prediction tables; created automatically and ignored by Git |
 | `requirements.txt` | API dependencies (used by the Docker image) |
 | `requirements-dev.txt` | Adds MLflow, Streamlit and requests for local development |
 | `Dockerfile`, `Dockerfile.frontend`, `docker-compose.yml` | Containers for the API and the front end |
